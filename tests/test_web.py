@@ -554,6 +554,7 @@ def test_landing_has_section_anchors_social_preview_and_accessible_contradiction
     assert 'id="security"' in html
     assert 'href="#your-data"' in html and 'id="your-data"' in html
     assert "MIT licence" in html and "GitHub issues" in html
+    assert "docs/07-security.md" in html and "issues/new" in html
     assert 'property="og:image"' in html and "/static/img/og.png" in html
     assert "Contradicts this claim" in html
     assert "It cannot approve it." in _re.sub(r"<br\s*/?>", " ", html).replace("\n", " ")

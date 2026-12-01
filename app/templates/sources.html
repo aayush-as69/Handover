@@ -23,6 +23,12 @@
         </div>
         <button class="primary">Upload source</button>
       </form>
+      <form method="post" action="/admin/sources/github" class="stack source-upload-form">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label>Or import a public GitHub repository <input type="text" name="repo" placeholder="owner/name or github.com/owner/name" maxlength="200" required></label>
+        <button>Import from GitHub</button>
+        <small class="muted">Reads recent commits, issues and pull requests from GitHub's public API. Private repositories are not supported.</small>
+      </form>
     </section>
     <section class="tile s6 source-tool-card">
       <p class="page-eyebrow">STEP 02 / EXTRACT</p><h2>Prepare draft claims</h2>

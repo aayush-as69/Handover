@@ -53,6 +53,7 @@ Supported handover actions include `approve`, `withdraw` and `acknowledge`.
 |---|---|---|
 | GET | `/admin/sources` | admin |
 | POST | `/admin/sources/upload` | admin + CSRF |
+| POST | `/admin/sources/github` | admin + CSRF; imports a public repository by `owner/name` or address |
 | POST | `/admin/sources/extract` | admin + CSRF |
 | POST | `/admin/sources/semantic` | admin + CSRF |
 

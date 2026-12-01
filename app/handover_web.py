@@ -22,7 +22,7 @@ from .handover import (HandoverError, acknowledge, is_stale, answered_questions,
                        get_handover, get_or_create_handover, pending_count, withdraw_handover)
 from .questions import generate_questions
 from .ingest.errors import IngestError
-from .ingest.service import MAX_BYTES, decode_upload, ingest_source
+from .ingest.service import MAX_BYTES, decode_upload, ingest_github_repo, ingest_source
 from .models import Acknowledgement, User
 from .redaction import redact_text
 from .web import check_csrf, current_user, project_for, render
@@ -422,6 +422,42 @@ async def upload_source(request: Request, kind: str = Form(""), sensitivity: str
             msg += f", {result.redacted_chunks} contained a secret that was masked"
         msg += "."
         msg += "".join(" " + w for w in result.warnings[:3])
+    return _flash(request, msg, "/admin/sources")
+
+
+def parse_repo_ref(text: str) -> tuple[str, str]:
+    """'owner/repo' or a github.com URL to that repository. Raises ValueError if it is neither."""
+    ref = text.strip()
+    for prefix in ("https://github.com/", "http://github.com/", "github.com/"):
+        if ref.lower().startswith(prefix):
+            ref = ref[len(prefix):]
+            break
+    parts = [p for p in ref.removesuffix(".git").strip("/").split("/") if p]
+    if len(parts) < 2 or len(parts) > 2 and parts[2] not in ("tree", "blob", "issues", "pulls", "commits"):
+        raise ValueError("Enter a repository as owner/name or paste its GitHub address.")
+    return parts[0], parts[1]
+
+
+@router.post("/admin/sources/github")
+def import_github(request: Request, repo: str = Form(""), csrf: str = Form(""),
+                  user: User = Depends(require_admin), session: Session = Depends(get_session)):
+    """Collect recent commits, issues and pull requests of a PUBLIC repository."""
+    check_csrf(request, csrf)
+    try:
+        owner, name = parse_repo_ref(repo)
+        result = ingest_github_repo(session, project_for(session, request, user), owner, name)
+    except ValueError as exc:
+        return _flash(request, str(exc), "/admin/sources")
+    except IngestError as exc:
+        session.rollback()
+        return _flash(request, f"Could not import {repo.strip()[:100]}: {exc}", "/admin/sources")
+    session.commit()
+    if result.duplicate:
+        msg = f"{owner}/{name} was already imported with identical content. Nothing changed."
+    else:
+        msg = f"Imported {owner}/{name}: {result.chunk_count} passages."
+        if result.redacted_chunks:
+            msg += f" {result.redacted_chunks} contained a secret that was masked."
     return _flash(request, msg, "/admin/sources")
 
 

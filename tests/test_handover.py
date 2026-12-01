@@ -306,3 +306,44 @@ def test_nobody_can_acknowledge_a_draft_not_even_a_reviewer(env):
         for name in ("meera", "kabir"):
             with pytest.raises(HandoverError):
                 acknowledge(s, h, s.scalar(select(User).where(User.username == name)))
+
+
+# ------------------------------------------------------------ GitHub import (admin)
+
+
+def test_parse_repo_ref_accepts_names_and_addresses_only():
+    from app.handover_web import parse_repo_ref
+    assert parse_repo_ref("octo/cat") == ("octo", "cat")
+    assert parse_repo_ref(" https://github.com/octo/cat.git ") == ("octo", "cat")
+    assert parse_repo_ref("github.com/octo/cat/tree/main") == ("octo", "cat")
+    for bad in ("octo", "", "a/b/c/d", "https://example.com/"):
+        with pytest.raises(ValueError):
+            parse_repo_ref(bad)
+
+
+def test_admin_imports_a_public_repo_and_others_cannot(env, monkeypatch):
+    app, Session = env
+    calls = []
+
+    def fake_fetch(owner, repo, **_kw):
+        calls.append((owner, repo))
+        return {"pulls": [{"number": 7, "title": "add webhook", "state": "open", "author": "riya",
+                           "created": "2026-10-01T10:00:00Z", "body": "wip"}]}
+
+    monkeypatch.setattr("app.ingest.service.fetch_public_repo", fake_fetch)
+    for who in ("meera", "kabir", "rao"):
+        c = login(app, who)
+        assert c.post("/admin/sources/github", data={"csrf": token(c, "/login"), "repo": "octo/cat"}
+                      ).status_code in (303, 403)
+    assert calls == []
+    c = login(app, "riya")
+    assert "Import from GitHub" in c.get("/admin/sources").text
+    r = c.post("/admin/sources/github", data={"csrf": token(c, "/admin/sources"), "repo": "octo/cat"},
+               follow_redirects=True)
+    assert "Imported octo/cat" in r.text and calls == [("octo", "cat")]
+    with Session() as s:
+        assert s.scalar(select(Source).where(Source.name == "octo/cat")) is not None
+    r = c.post("/admin/sources/github", data={"csrf": token(c, "/admin/sources"), "repo": "nonsense"},
+               follow_redirects=True)
+    assert "owner/name" in r.text
+    assert c.post("/admin/sources/github", data={"csrf": "bad", "repo": "octo/cat"}).status_code in (400, 403)

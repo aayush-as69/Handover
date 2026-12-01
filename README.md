@@ -45,7 +45,7 @@ Decisions live in meeting notes. Ownership is buried in task boards. Risks are s
 <td width="50%" valign="top">
 
 ### Evidence-first extraction
-- Import notes, chat exports, task CSVs and GitHub activity exported as JSON.
+- Import notes, chat exports, task CSVs, and public GitHub repositories (admins can import one by name, or upload an exported JSON file).
 - Convert source material into addressable chunks.
 - Attach evidence references to every extracted claim.
 - Use deterministic rules or an optional OpenAI-compatible LLM.
