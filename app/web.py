@@ -175,7 +175,7 @@ def render_login(request: Request, user: Optional[User] = None,
     cfg = request.app.state.cfg
     demo_password = cfg.demo_password if cfg.demo_mode and cfg.demo_password else ""
     return render(request, "login.html", user, status_code,
-                  demo_password=demo_password, demo_mode=bool(cfg.demo_mode), **ctx)
+                  demo_password=demo_password, **ctx)
 
 
 @router.get("/login")

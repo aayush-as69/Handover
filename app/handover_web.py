@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
@@ -434,6 +435,8 @@ def parse_repo_ref(text: str) -> tuple[str, str]:
             break
     parts = [p for p in ref.removesuffix(".git").strip("/").split("/") if p]
     if len(parts) < 2 or len(parts) > 2 and parts[2] not in ("tree", "blob", "issues", "pulls", "commits"):
+        raise ValueError("Enter a repository as owner/name or paste its GitHub address.")
+    if not all(re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", p) for p in parts[:2]):
         raise ValueError("Enter a repository as owner/name or paste its GitHub address.")
     return parts[0], parts[1]
 
