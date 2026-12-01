@@ -161,6 +161,20 @@ def _view_claims(session: Session, project: Project, handover: Handover) -> list
             and claims[cid].review_status == ReviewStatus.approved]
 
 
+def released_claim_ids(session: Session, project: Project) -> set[int]:
+    """Ids a non-reviewer may see: exactly what the current release shows, nothing newer.
+
+    Empty when nothing is published or the sign-off has gone stale. Search and the timeline use
+    this so an approved claim that is not yet in a release is never visible to readers.
+    """
+    handover = get_handover(session, project)
+    if handover is None or handover.status != HandoverStatus.approved:
+        return set()
+    if is_stale(session, project, handover):
+        return set()
+    return {c.id for c in _view_claims(session, project, handover)}
+
+
 def build_sections(session: Session, project: Project, user: User,
                    role: Role | None = None) -> list[Section]:
     """Sections for `role` (defaults to the user's own). Only reviewers may ask for another."""

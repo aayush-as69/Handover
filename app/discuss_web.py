@@ -12,7 +12,7 @@ from .bulk_web import eligible_claims
 from .db import get_session
 from .enums import REVIEWER_ROLES, ConflictStatus, QuestionStatus, ReviewStatus
 from .freshness import decay_report
-from .handover import can_view, get_handover, is_stale, latest_release
+from .handover import can_view, get_handover, is_stale, latest_release, released_claim_ids
 from .handover_web import require_user
 from .models import (Acknowledgement, Claim, ClaimComment, Conflict, OnboardingStep, Question)
 from .web import check_csrf, get_reviewable, project_for, render, require_reviewer
@@ -104,12 +104,14 @@ def search(request: Request, q: str = "", user=Depends(require_user),
         reviewer = user.role in REVIEWER_ROLES
         handover = get_handover(session, project)
         readable = reviewer or (can_view(user, handover) and not is_stale(session, project, handover))
+        released = set() if reviewer else released_claim_ids(session, project)
         if readable:
             rows = session.scalars(select(Claim).where(
                 Claim.project_id == project.id, Claim.review_status != ReviewStatus.rejected,
                 Claim.statement.ilike(_like(q), escape="\\")).order_by(Claim.id).limit(200))
             ok = visible_in_review if reviewer else visible_in_handover
-            claims = [c for c in rows if ok(user.role, c)][:40]
+            claims = [c for c in rows if ok(user.role, c)
+                      and (reviewer or c.id in released)][:40]
         if reviewer:
             for qu in session.scalars(select(Question).where(
                     Question.project_id == project.id, Question.text.ilike(_like(q), escape="\\"))

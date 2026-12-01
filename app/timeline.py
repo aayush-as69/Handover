@@ -48,10 +48,16 @@ def build_timeline(session: Session, project, role: Role, *, include_drafts: boo
     q = select(Claim).where(Claim.project_id == project.id, Claim.type.in_(types),
                             Claim.review_status != ReviewStatus.rejected).order_by(Claim.id)
     items: list[TimelineItem] = []
+    released: set[int] | None = None
+    if role not in REVIEWER_ROLES:
+        from .handover import released_claim_ids
+        released = released_claim_ids(session, project)
     for c in session.scalars(q):
         approved = c.review_status == ReviewStatus.approved
         if approved:
             if not visible_in_handover(role, c):
+                continue
+            if released is not None and c.id not in released:
                 continue
         elif not (include_drafts and role_can_see(role, effective_sensitivity(c))):
             continue

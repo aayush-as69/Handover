@@ -800,3 +800,22 @@ def test_claim_in_another_project_is_judged_by_the_role_held_there(env):
         s.commit()
         assert role_in_project(s, meera, pid) == Role.viewer
         assert role_in_project(s, meera, s.scalar(select(Project.id).order_by(Project.id))) == Role.approver
+
+
+def test_claim_approved_after_the_release_stays_out_of_reader_search_and_timeline(env):
+    """Approving a claim does not publish it. Readers see only what the latest release holds."""
+    app, Session = env
+    with Session() as s:
+        dec = [c for c in s.scalars(select(Claim).where(Claim.type == ClaimType.decision).order_by(Claim.id))
+               if effective_sensitivity(c) == Sensitivity.team]
+        first, later = dec[0], dec[1]
+        first_id, later_id, later_text = first.id, later.id, later.statement
+    m = _approve_and_sign(app, Session, [first_id])
+    act(m, later_id, "approve", note="checked")        # approved, but not in release 1
+    with Session() as s:
+        project = s.scalar(select(Project))
+        seen = {i.claim.id for i in build_timeline(s, project, Role.viewer)}
+        assert first_id in seen and later_id not in seen
+    k = login(app, "kabir")
+    word = max(later_text.split(), key=len)
+    assert later_text not in k.get(f"/search?q={word}").text

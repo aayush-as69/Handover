@@ -30,7 +30,7 @@ The implementation intentionally leans toward masking too much, but unusual/shor
 
 ### GitHub ingestion is bounded
 
-Only public repositories are supported. Collection is bounded by pagination/detail limits and the unauthenticated GitHub API rate limit.
+The public-repository collector (`ingest_github_repo`) exists in code but no screen or command calls it yet, so GitHub activity currently enters as an exported JSON file. Only public repositories are supported by the collector. Collection is bounded by pagination/detail limits and the unauthenticated GitHub API rate limit.
 
 ### Conflict detection is rule based
 
