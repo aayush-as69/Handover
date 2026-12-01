@@ -77,6 +77,7 @@
         </button>
       </form>
 
+      {% if demo_mode %}
       <div class="login-demo" id="demo-accounts" data-demo-password="{{ demo_password }}">
         <div class="login-demo-heading">
           <span>DEMO ACCESS</span>
@@ -96,6 +97,7 @@
         <p class="login-selection-status" id="demo-selection-status" role="status" aria-live="polite" hidden></p>
         <small>The password is configured by the deployment operator. Ask the project team if you need access.</small>
       </div>
+      {% endif %}
 
       <p class="login-security-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6zM9 12l2 2 4-4"/></svg> Protected workspace · Role-based access</p>
     </div>

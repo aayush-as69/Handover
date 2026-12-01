@@ -25,7 +25,7 @@ from .access import (chunk_visible, clearance_rank, effective_rank_sql, effectiv
 from .db import get_session
 from .enums import REVIEWER_ROLES, Confidence, ReviewStatus
 from .models import Chunk, Claim, Project, User, UserSession, utcnow
-from .projects import can_access_project
+from .projects import role_in_project
 from .review_guide import next_step
 from .security import (client_ip, csrf_ok, new_csrf_token,
                        verify_password, DUMMY_HASH)
@@ -141,8 +141,9 @@ def _flash_stale(request: Request) -> None:
 def get_reviewable(session: Session, user: User, claim_id: int) -> Claim:
     claim = session.get(Claim, claim_id)
     # Same answer whether it is missing or above clearance: do not reveal that it exists.
-    if claim is None or not visible_in_review(user.role, claim) or not can_access_project(
-            session, user, claim.project_id):
+    # Judge by the role held in the claim's own project, not the project currently in view.
+    role = role_in_project(session, user, claim.project_id) if claim is not None else None
+    if role is None or role not in REVIEW_ROLES or not visible_in_review(role, claim):
         raise HTTPException(status_code=404, detail="Claim not found.")
     return claim
 
@@ -174,7 +175,7 @@ def render_login(request: Request, user: Optional[User] = None,
     cfg = request.app.state.cfg
     demo_password = cfg.demo_password if cfg.demo_mode and cfg.demo_password else ""
     return render(request, "login.html", user, status_code,
-                  demo_password=demo_password, **ctx)
+                  demo_password=demo_password, demo_mode=bool(cfg.demo_mode), **ctx)
 
 
 @router.get("/login")
@@ -385,8 +386,8 @@ def claim_action(claim_id: int, action: str, request: Request, csrf: str = Form(
 def source_text(chunk_id: int, request: Request, user: User = Depends(require_reviewer),
                 session: Session = Depends(get_session), snippet: str = ""):
     chunk = session.get(Chunk, chunk_id)
-    if chunk is None or not chunk_visible(user.role, chunk) or not can_access_project(
-            session, user, chunk.source.project_id):
+    role = role_in_project(session, user, chunk.source.project_id) if chunk is not None else None
+    if role is None or role not in REVIEW_ROLES or not chunk_visible(role, chunk):
         raise HTTPException(status_code=404, detail="Source not found.")
     text, i = chunk.text, chunk.text.find(snippet) if snippet else -1
     parts = (text[:i], text[i:i + len(snippet)], text[i + len(snippet):]) if i >= 0 else (text, "", "")

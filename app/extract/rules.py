@@ -23,6 +23,7 @@ _SECTION_TYPES = {
     "contacts": ClaimType.contact,
     "next actions": ClaimType.next_action,
 }
+_MAX_STATEMENT = 1000  # keep in step with ExtractedClaim.statement max_length
 _BULLET = re.compile(r"^- .*(?:\n[ ]{2,}\S.*)*", re.M)
 _OWNER_PREFIX = re.compile(r"^([A-Z][a-z]+(?: [A-Z][a-z]+)?): ")
 _OWNER_SUFFIX = re.compile(r"\(([A-Z][a-z]+)\)\s*$")
@@ -63,6 +64,9 @@ def _from_notes(chunk: ChunkView) -> list[ExtractedClaim]:
     for m in _BULLET.finditer(chunk.text):
         raw = m.group()[2:]
         statement = _norm(raw)
+        if len(statement) > _MAX_STATEMENT:
+            # The schema caps a statement; one very long bullet must not abort the whole run.
+            statement = statement[:_MAX_STATEMENT - 1].rstrip() + "…"
         owner = None
         if ctype == ClaimType.next_action:
             mo = _OWNER_PREFIX.match(statement)

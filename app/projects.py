@@ -58,6 +58,25 @@ def effective_role(session: Session, user: User, wanted_id: int | None) -> Role:
     return row.role if row is not None and row.role is not None else user.role
 
 
+def role_in_project(session: Session, user: User, project_id: int) -> Role | None:
+    """The role this person holds in one specific project, or None if they have no access.
+
+    Unlike effective_role this never uses the project in the session, so a claim in project B
+    is judged by the role in B even while the person is looking at project A. The account's
+    own role is read fresh from the database, because current_user may have overwritten the
+    in-memory copy with the role for the project in view.
+    """
+    base = session.get(User, user.id)
+    base_role = base.role if base is not None else user.role
+    if base_role == Role.admin:
+        return Role.admin if session.get(Project, project_id) is not None else None
+    row = session.scalar(select(ProjectMember).where(
+        ProjectMember.user_id == user.id, ProjectMember.project_id == project_id))
+    if row is None:
+        return None
+    return row.role if row.role is not None else base_role
+
+
 def set_member_role(session: Session, project: Project, user: User, role: Role | None) -> bool:
     """Set (or clear, with None) a member's role in one project. False if they are not a member."""
     if role is not None and role not in PROJECT_ROLES:

@@ -14,7 +14,7 @@
     <p><button type="button" class="link" data-select-all>Select all shown</button> · <button type="button" class="link" data-select-none>Clear</button></p>
     <ul class="plain">
       {% for c in claims %}
-      <li><label class="bulk-row"><input type="checkbox" name="claim_id" value="{{ c.id }}">
+      <li><label class="bulk-row"><input type="hidden" name="ver_{{ c.id }}" value="{{ c.version }}"><input type="checkbox" name="claim_id" value="{{ c.id }}">
         <span><a href="/review/claims/{{ c.id }}">{{ c.statement }}</a><br><span class="muted">{{ c.type.value.replace("_", " ") }} · {{ cites.get(c.id, "") }}</span></span></label></li>
       {% endfor %}
     </ul>

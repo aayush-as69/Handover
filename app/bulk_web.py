@@ -72,7 +72,8 @@ async def bulk_approve(request: Request, csrf: str = Form(""),
     done = 0
     for cid in wanted:
         claim = ok.get(cid)
-        if claim is None:
+        # Approve only the version the reviewer was looking at; a claim edited meanwhile is skipped.
+        if claim is None or str(claim.version) != form.get(f"ver_{cid}"):
             continue
         claim.approve(user.display_name, BULK_NOTE)
         done += 1

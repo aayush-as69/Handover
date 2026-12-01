@@ -597,7 +597,11 @@ def test_bulk_review_only_offers_clean_claims_and_rechecks_on_submit(env):
     assert "Approve clean claims together" in c.get("/review/bulk").text
     t = token(c, "/review/bulk")
     # One eligible claim, plus one that is not clean: only the clean one is approved.
-    r = c.post("/review/bulk", data={"csrf": t, "claim_id": [ids[0], other_id]}, follow_redirects=True)
+    with Session() as s:
+        v = {i: s.get(Claim, i).version for i in (ids[0], ids[1], other_id)}
+    r = c.post("/review/bulk", data={"csrf": t, "claim_id": [ids[0], other_id],
+                                     f"ver_{ids[0]}": v[ids[0]], f"ver_{other_id}": v[other_id]},
+               follow_redirects=True)
     assert "Approved 1 claim(s). Skipped 1" in r.text
     with Session() as s:
         assert s.get(Claim, ids[0]).review_status.value == "approved"
@@ -605,6 +609,12 @@ def test_bulk_review_only_offers_clean_claims_and_rechecks_on_submit(env):
     # Not open to readers, and a bad CSRF token changes nothing.
     assert login(app, "kabir").get("/review/bulk").status_code == 403
     assert c.post("/review/bulk", data={"csrf": "bad", "claim_id": [ids[1]]}).status_code in (400, 403)
+    with Session() as s:
+        assert s.get(Claim, ids[1]).review_status.value != "approved"
+    # A claim whose version moved on since the page loaded (or with no version sent) is skipped.
+    r = c.post("/review/bulk", data={"csrf": t, "claim_id": [ids[1]], f"ver_{ids[1]}": v[ids[1]] + 1},
+               follow_redirects=True)
+    assert "Approved 0 claim(s)" in r.text
     with Session() as s:
         assert s.get(Claim, ids[1]).review_status.value != "approved"
 
@@ -775,3 +785,18 @@ def test_every_claim_page_answers_the_four_questions_and_the_queue_shows_the_nex
     assert next_step("generated", "verified", 0, True).headline == "Confirm it is still true"
     assert next_step("generated", "verified", 0, False).key == "approve"
     assert next_step("approved", "verified", 1, True).key == "none"
+
+
+def test_claim_in_another_project_is_judged_by_the_role_held_there(env):
+    """Being an approver in project A must not let a person act on a claim in project B, where
+    they are only a viewer, just because project A is the one currently in view."""
+    _app, Session = env[0], env[1]
+    pid, cid = _other_project(Session, members=("meera", "kabir"))
+    with Session() as s:
+        meera = s.scalar(select(User).where(User.username == "meera"))
+        from app.projects import role_in_project, set_member_role
+        project = s.get(Project, pid)
+        assert set_member_role(s, project, meera, Role.viewer)
+        s.commit()
+        assert role_in_project(s, meera, pid) == Role.viewer
+        assert role_in_project(s, meera, s.scalar(select(Project.id).order_by(Project.id))) == Role.approver

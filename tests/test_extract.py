@@ -357,3 +357,15 @@ def test_llm_end_to_end_through_the_pipeline_keeps_confidential_text_out(session
     assert claim.versions[0].changed_by == "llm:m1"
     assert (claim.topic, claim.value) == ("datastore", "PostgreSQL")
     assert claim.evidence[0].stance == Stance.supports
+
+
+def test_over_long_notes_bullet_is_truncated_not_fatal():
+    """The schema caps a statement at 1000 characters; one long bullet must not abort the run."""
+    from app.enums import Sensitivity, SourceKind
+    from app.extract.base import ChunkView
+    from app.extract.rules import _MAX_STATEMENT, _from_notes
+    chunk = ChunkView(id=1, source_name="meeting_notes.md", source_kind=SourceKind.notes,
+                      locator="meeting_notes.md › Decisions", author=None, occurred_at=None,
+                      text="- " + "word " * 400, sensitivity=Sensitivity.public)
+    claims = _from_notes(chunk)
+    assert len(claims) == 1 and len(claims[0].statement) <= _MAX_STATEMENT
