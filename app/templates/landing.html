@@ -27,25 +27,27 @@
 <div class="lp">
 
   <section class="lp-hero">
-    <div class="lp-hero-copy">
-      <h1>When someone leaves, the reasons shouldn’t.</h1>
+    <h1>When someone leaves, the reasons shouldn’t.</h1>
+    <div class="lp-hero-row">
       <p class="lp-lead">Keep the decisions, context and unfinished work behind a project. Handover ties every claim to the quote it came from, checks that the quote says what the claim says, and leaves publishing to a person.</p>
-      <div class="lp-actions">
-        <a class="button primary" href="/login#demo-accounts">Explore the demo</a>
-        <a class="lp-ghost" href="/tour">Take the tour</a>
-        <a class="lp-signin" href="/login#sign-in-form">Sign in</a>
+      <div class="lp-hero-side">
+        <div class="lp-actions">
+          <a class="button primary" href="/login#demo-accounts">Explore the demo</a>
+          <a class="lp-ghost" href="/tour">Take the tour</a>
+          <a class="lp-signin" href="/login#sign-in-form">Sign in</a>
+        </div>
+        <p class="lp-principles">Reads meeting notes, team conversations, task exports and public GitHub repositories. Secrets are masked before anything is stored, and a person approves every claim.</p>
       </div>
-      <p class="lp-principles">Reads meeting notes, team conversations, task exports and public GitHub repositories. Secrets are masked before anything is stored, and a person approves every claim.</p>
     </div>
 
-    <figure class="lp-ledger" aria-label="Example of two draft claims checked against their sources, using synthetic demo content">
-      <figcaption class="lp-ledger-head">
+    <figure class="lp-doc" aria-label="Example of three draft claims checked against their sources, using synthetic demo content">
+      <figcaption class="lp-doc-head">
         <span>Evidence check</span>
-        <span class="lp-ledger-tag">Synthetic example: CampusEvents</span>
+        <span class="lp-doc-tag">Synthetic example: CampusEvents</span>
       </figcaption>
 
-      <div class="lp-row">
-        <div class="lp-row-claim">
+      <div class="lp-line">
+        <div class="lp-claim">
           <span class="pill verified">quote-verified</span>
           <p>Seat holds expire after 10 minutes.</p>
         </div>
@@ -55,23 +57,34 @@
         </blockquote>
       </div>
 
-      <div class="lp-row lp-row-wrong">
-        <div class="lp-row-claim">
+      <div class="lp-line lp-line-wrong">
+        <div class="lp-claim">
           <span class="pill conflicting">conflicting</span>
           <p><span class="lp-struck">Double booking is fixed and the Redis seat locks stopped it.</span></p>
         </div>
-        <p class="lp-contradicts">Contradicts this claim</p>
         <blockquote class="lp-quote">
+          <p class="lp-contradicts">Contradicts this claim</p>
           <p>Double booking happened again <mark>after the Redis lock change</mark>, filed an issue.</p>
           <footer>team_chat.txt</footer>
         </blockquote>
       </div>
 
-      <p class="lp-ledger-foot"><strong>Review required.</strong> Nothing is published until a person decides.</p>
+      <div class="lp-line">
+        <div class="lp-claim">
+          <span class="pill inferred">inferred</span>
+          <p>Kabir owns the refund policy decision.</p>
+        </div>
+        <blockquote class="lp-quote">
+          <p>Kabir, can you <mark>look at the refund policy</mark> this week?</p>
+          <footer>team_chat.txt</footer>
+        </blockquote>
+      </div>
+
+      <p class="lp-doc-foot"><strong>Review required.</strong> Nothing is published until a person decides.</p>
     </figure>
   </section>
 
-  <section id="workflow" class="lp-section">
+  <section id="workflow" class="lp-section lp-split">
     <div class="lp-heading">
       <h2>From scattered information to something the next person can trust.</h2>
       <p>One workflow keeps the source, the claim and the decision connected.</p>
@@ -79,23 +92,23 @@
     <ol class="lp-steps">
       <li>
         <span class="lp-step-n" aria-hidden="true">1</span>
-        <h3>Collect the context</h3>
-        <p>Bring in notes, conversations, task exports and exported repository activity.</p>
+        <div><h3>Collect the context</h3>
+        <p>Bring in notes, conversations, task exports and public GitHub repositories.</p></div>
       </li>
       <li>
         <span class="lp-step-n" aria-hidden="true">2</span>
-        <h3>Check every claim</h3>
-        <p>Handover extracts decisions, owners, risks and dependencies, links each to its source quote, and flags gaps and contradictions.</p>
+        <div><h3>Check every claim</h3>
+        <p>Handover extracts decisions, owners, risks and dependencies, links each to its source quote, and flags gaps and contradictions.</p></div>
       </li>
       <li>
         <span class="lp-step-n" aria-hidden="true">3</span>
-        <h3>Review and hand over</h3>
-        <p>A person approves the claims. Approved versions become numbered releases that each role sees in the right detail.</p>
+        <div><h3>Review and hand over</h3>
+        <p>A person approves the claims. Approved versions become numbered releases that each role sees in the right detail.</p></div>
       </li>
     </ol>
   </section>
 
-  <section id="evidence" class="lp-section lp-product">
+  <section id="evidence" class="lp-section lp-split">
     <div class="lp-heading">
       <h2>Not just a summary. A trail you can inspect.</h2>
       <p>Reviewers see the claim, the exact quote behind it, why it got its label and what changed over time. They can approve, edit, reject or reopen it.</p>
@@ -112,7 +125,7 @@
     </figure>
   </section>
 
-  <section id="verification" class="lp-section lp-verify">
+  <section id="verification" class="lp-section lp-split">
     <div class="lp-heading">
       <h2>Four labels. No hidden confidence score.</h2>
       <p>The checker says what it found. A label is an evidence check, not a guarantee that a statement is true.</p>
@@ -125,12 +138,12 @@
     </dl>
   </section>
 
-  <section id="security" class="lp-section lp-trust">
+  <section id="security" class="lp-section lp-split">
     <div class="lp-heading">
       <h2>AI can help prepare the handover.<br>It cannot approve it.</h2>
       <p>Automation organizes project knowledge. It never becomes the authority on what gets shared.</p>
     </div>
-    <div class="lp-cols">
+    <div class="lp-rows">
       <div>
         <h3>AI is optional</h3>
         <p>Rule-based extraction works without an API key. Model output is validated and stays a draft.</p>
@@ -146,12 +159,12 @@
     </div>
   </section>
 
-  <section id="your-data" class="lp-section lp-trust">
+  <section id="your-data" class="lp-section lp-split">
     <div class="lp-heading">
       <h2>Run it on your own server, with your own files.</h2>
       <p>Handover is open source under the MIT licence. There is no hosted service to sign up for and no paid plan.</p>
     </div>
-    <div class="lp-cols">
+    <div class="lp-rows">
       <div>
         <h3>Where your data lives</h3>
         <p>On the server you deploy it to, in your own SQLite or PostgreSQL database. The README has a one-click Render deploy and the deployment guide covers running it anywhere else.</p>
@@ -164,11 +177,13 @@
         <h3>Try it on your project</h3>
         <p>An admin can upload meeting notes, chat exports or task CSVs, or import a public GitHub repository by name, pick a sensitivity for each, and run extraction. Everything starts as a draft for a person to review.</p>
       </div>
+      <div class="lp-fine">
+        <p><a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/docs/11-deployment-operations.md">Read the deployment guide</a>
+          · <a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/docs/07-security.md">Read the security notes</a></p>
+        <p>Handover has not had an independent security audit or penetration test. What you can check instead: <a class="lp-link" href="https://github.com/aayush-as69/Handover/actions/workflows/ci.yml">every push runs the automated tests</a> (access rules, redaction, releases, login) on SQLite and PostgreSQL, and audits the locked dependencies. The <a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/SECURITY.md">security policy</a> says how to report a problem privately.</p>
+        <p>Maintained by Aayush Singh (<a class="lp-link" href="https://github.com/aayush-as69">@aayush-as69</a>) with team STARTEND, on a best-effort basis with no response-time promise.</p>
+      </div>
     </div>
-    <p class="lp-note"><a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/docs/11-deployment-operations.md">Read the deployment guide</a>
-      · <a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/docs/07-security.md">Read the security notes</a></p>
-    <p class="lp-note">Handover has not had an independent security audit or penetration test. What you can check instead: <a class="lp-link" href="https://github.com/aayush-as69/Handover/actions/workflows/ci.yml">every push runs the automated tests</a> (access rules, redaction, releases, login) on SQLite and PostgreSQL, and audits the locked dependencies. The <a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/SECURITY.md">security policy</a> says how to report a problem privately.</p>
-    <p class="lp-note">Maintained by Aayush Singh (<a class="lp-link" href="https://github.com/aayush-as69">@aayush-as69</a>) with team STARTEND, on a best-effort basis with no response-time promise.</p>
   </section>
 
   <section class="lp-section lp-keep">

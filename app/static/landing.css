@@ -22,42 +22,45 @@
   .lp-nav-actions .lp-signin{display:none}
 }
 
-/* ---- page frame. One rule spaces every section; nothing else sets section margins. */
-.lp{max-width:1120px;margin:0 auto;padding-top:clamp(1.5rem,5vw,4rem)}
-.lp>section,.lp>.lp-foot{margin-top:clamp(4rem,9vw,7.5rem)}
+/* ---- page frame. Sections are spaced by one rule; nothing else sets section margins. */
+.lp{max-width:1180px;margin:0 auto;padding-top:clamp(2rem,6vw,5rem)}
+.lp>section,.lp>.lp-foot{margin-top:clamp(4.5rem,10vw,8.5rem)}
 .lp>.lp-hero{margin-top:0}
 .lp>section{scroll-margin-top:7rem}
-.lp h1,.lp h2{font-family:var(--serif);font-weight:400;letter-spacing:-.018em;margin:0}
-.lp h2{font-size:clamp(1.8rem,3.2vw,2.55rem);line-height:1.14;max-width:24ch;text-wrap:balance}
-.lp h3{font-size:1.08rem;margin:0 0 .4rem;letter-spacing:-.01em}
+.lp h1,.lp h2{font-family:var(--serif);font-weight:400;margin:0}
+.lp h2{font-size:clamp(1.65rem,2.5vw,2.15rem);line-height:1.18;letter-spacing:-.016em;text-wrap:balance}
+.lp h3{font-size:1.06rem;margin:0 0 .35rem;letter-spacing:-.01em}
 .lp p{max-width:62ch}
 .lp-link{font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .lp-note{color:var(--mut);font-size:.9rem;margin-top:.4rem}
 
-.lp-heading p{color:var(--mut);font-size:1.08rem;margin:1rem 0 0}
+/* ---- the margin layout: the heading sits in the left margin, the material beside it */
+.lp-split{display:grid;grid-template-columns:minmax(0,19rem) minmax(0,1fr);gap:clamp(2rem,6vw,5.5rem);align-items:start}
+.lp-heading{position:sticky;top:6rem}
+.lp-heading p{color:var(--mut);margin:1rem 0 0}
 
-/* ---- hero: headline left, one live example right */
-.lp-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
-.lp h1{font-size:clamp(2.4rem,4.4vw,3.5rem);line-height:1.06;letter-spacing:-.022em;text-wrap:balance}
-.lp-lead{font-size:1.2rem;line-height:1.55;color:var(--mut);margin:1.6rem 0 0;max-width:34em}
-.lp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.1rem;margin-top:2rem}
-.lp-principles{color:var(--mut);font-size:.95rem;line-height:1.6;margin-top:2.2rem;max-width:36em}
+/* ---- hero: one large headline, then the annotated document */
+.lp h1{font-size:clamp(2.7rem,6.6vw,5.4rem);line-height:1.02;letter-spacing:-.03em;max-width:19ch;text-wrap:balance}
+.lp-hero-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:end;margin-top:clamp(1.6rem,3vw,2.4rem)}
+.lp-lead{font-size:1.18rem;line-height:1.55;color:var(--mut);margin:0;max-width:34em}
+.lp-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.9rem 1.1rem}
+.lp-principles{color:var(--mut);font-size:.92rem;line-height:1.6;margin:1.2rem 0 0;max-width:36em}
 
-/* the evidence ledger */
-.lp-ledger{margin:0;background:var(--tile);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 18px 50px -28px #00000080}
-.lp-ledger-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.85rem 1.3rem;background:var(--tile-2);border-bottom:1px solid var(--line);font-size:.88rem;font-weight:600}
-.lp-ledger-tag{font-weight:500;color:var(--mut)}
-.lp-row{padding:1.3rem 1.3rem 1.4rem;border-bottom:1px solid var(--line)}
-.lp-row-claim{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}
-.lp-row-claim p{font-family:var(--serif);font-size:1.28rem;line-height:1.3;margin:0}
-.lp-quote{margin:1rem 0 0;padding:.1rem 0 .1rem .95rem;border-left:3px solid var(--line)}
-.lp-quote p{font:.9rem/1.55 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;margin:0;max-width:none}
-.lp-quote footer{color:var(--mut);font-size:.82rem;margin-top:.35rem}
+/* the annotated document: each claim on the left, the words it rests on in the margin */
+.lp-doc{margin:clamp(2.2rem,5vw,3.6rem) 0 0;background:var(--tile);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 70px -40px #00000090}
+.lp-doc-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.9rem clamp(1.1rem,3vw,2rem);background:var(--tile-2);border-bottom:1px solid var(--line);font-size:.88rem;font-weight:600}
+.lp-doc-tag{font-weight:500;color:var(--mut)}
+.lp-line{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.lp-claim{padding:1.5rem clamp(1.1rem,3vw,2rem);display:flex;flex-direction:column;align-items:flex-start;gap:.6rem}
+.lp-claim p{font-family:var(--serif);font-size:clamp(1.25rem,2.1vw,1.6rem);line-height:1.28;margin:0}
+.lp-quote{margin:0;padding:1.5rem clamp(1.1rem,3vw,2rem);border-left:1px solid var(--line);background:var(--tile-2)}
+.lp-quote p{font:.92rem/1.6 ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;margin:0;max-width:none}
+.lp-quote footer{color:var(--mut);font-size:.82rem;margin-top:.45rem}
 .lp mark{background:var(--mark);color:var(--mark-ink);padding:.05em .2em;border-radius:3px}
-.lp-contradicts{margin:.9rem 0 0;font-size:.88rem;font-weight:650;color:var(--bad)}
-.lp-row-wrong .lp-quote{margin-top:.5rem;border-left-color:var(--bad)}
-.lp-ledger-foot{margin:0;padding:1rem 1.3rem;font-size:.92rem;color:var(--mut);max-width:none}
-.lp-ledger-foot strong{color:var(--fg)}
+.lp-contradicts{font:650 .88rem/1.4 var(--sans)!important;color:var(--bad);margin:0 0 .5rem!important}
+.lp-line-wrong .lp-quote{border-left:3px solid var(--bad)}
+.lp-doc-foot{margin:0;padding:1rem clamp(1.1rem,3vw,2rem);font-size:.92rem;color:var(--mut);max-width:none}
+.lp-doc-foot strong{color:var(--fg)}
 
 /* the one animated moment: the wrong claim is struck through once on load */
 .lp-struck{background:linear-gradient(var(--bad),var(--bad)) no-repeat 0 58%/100% 2px;color:var(--mut);
@@ -66,19 +69,15 @@
 @keyframes lp-strike{from{background-size:0 2px}}
 @media (prefers-reduced-motion:reduce){.lp-struck{animation:none}}
 
-
 /* ---- how it works: a real sequence, so it is numbered */
-.lp-steps{list-style:none;margin:2.6rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.2rem;counter-reset:none}
-.lp-steps li{position:relative;padding-top:2.9rem}
-.lp-steps li::before{content:"";position:absolute;top:1.05rem;left:0;right:-2.2rem;border-top:1px solid var(--line)}
-.lp-steps li:last-child::before{right:0}
-.lp-step-n{position:absolute;top:0;left:0;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--acc);color:var(--on-acc);
-  display:grid;place-items:center;font-weight:700;font-size:.95rem}
+.lp-steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lp-steps li{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:1rem;padding:1.5rem 0;border-bottom:1px solid var(--line)}
+.lp-step-n{width:2.1rem;height:2.1rem;border-radius:50%;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font-weight:700;font-size:.95rem}
+.lp-steps h3{font-size:1.2rem}
 .lp-steps p{color:var(--mut);margin:0}
 
 /* ---- product */
-.lp-product{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(2rem,4vw,3.5rem);align-items:start}
-.lp-points{margin:1.4rem 0 1.4rem;padding-left:1.1rem;color:var(--fg)}
+.lp-points{margin:1.4rem 0;padding-left:1.1rem;color:var(--fg)}
 .lp-points li{margin:.35rem 0;padding-left:.2rem}
 .lp-shot{margin:0}
 .lp-shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px -34px #00000099}
@@ -86,25 +85,26 @@
 .lp-shot strong{color:var(--fg)}
 
 /* ---- labels: a definition table, not cards */
-.lp-labels{margin:2.2rem 0 0;border-top:1px solid var(--line);max-width:52rem}
-.lp-labels>div{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1.5rem;align-items:center;padding:1.15rem 0;border-bottom:1px solid var(--line)}
+.lp-labels{margin:0;border-top:1px solid var(--line)}
+.lp-labels>div{display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1.5rem;align-items:center;padding:1.2rem 0;border-bottom:1px solid var(--line)}
 .lp-labels dt,.lp-labels dd{margin:0}
-.lp-labels dd{font-size:1rem;color:var(--mut)}
+.lp-labels dd{color:var(--mut)}
 
-/* ---- trust: ruled columns */
-.lp-trust h2{max-width:none}
-.lp-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:2.4rem;border-top:1px solid var(--line)}
-.lp-cols>div{padding:1.5rem 1.6rem 0 0}
-.lp-cols>div+div{padding-left:1.6rem;border-left:1px solid var(--line)}
-.lp-cols p{color:var(--mut);margin:0}
+/* ---- ruled rows beside a heading */
+.lp-rows{border-top:1px solid var(--line)}
+.lp-rows>div{padding:1.4rem 0;border-bottom:1px solid var(--line)}
+.lp-rows p{color:var(--mut);margin:0}
+.lp-rows .lp-fine{padding-bottom:0;border-bottom:0}
+.lp-fine p{font-size:.92rem;margin:0 0 .8rem}
 
 /* ---- what stays */
-.lp-keep-line{font-family:var(--serif);font-weight:400;font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1.2;letter-spacing:-.015em;max-width:30ch;margin:0;text-wrap:balance}
-.lp-keep p:last-child{color:var(--mut);margin-top:1rem}
+.lp-keep-line{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,4.6vw,3.7rem);line-height:1.12;letter-spacing:-.022em;max-width:20ch;margin:0;text-wrap:balance}
+.lp-keep p:last-child{color:var(--mut);margin-top:1.2rem}
 
 /* ---- closing call to action */
 .lp-end{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(2rem,5vw,4rem);align-items:center;
-  padding:clamp(1.8rem,4vw,3rem);background:var(--tile);border:1px solid var(--line);border-radius:22px}
+  padding:clamp(1.8rem,4vw,3.2rem);background:var(--tile);border:1px solid var(--line);border-radius:22px}
+.lp-end h2{font-size:clamp(1.9rem,3.4vw,2.7rem);max-width:20ch}
 .lp-end p{color:var(--mut);margin:1rem 0 0}
 .lp-end-actions{display:flex;flex-direction:column;align-items:flex-start;gap:1rem}
 .lp-end-actions p{margin:0}
@@ -116,13 +116,14 @@
 
 /* ---- narrow screens */
 @media (max-width:900px){
-  .lp-hero,.lp-product,.lp-end{grid-template-columns:1fr}
-  .lp-steps{grid-template-columns:1fr;gap:1.8rem}
-  .lp-steps li::before{display:none}
-  .lp-cols{grid-template-columns:1fr}
-  .lp-cols>div,.lp-cols>div+div{padding:1.3rem 0;border-left:0;border-bottom:1px solid var(--line)}
+  .lp-split,.lp-hero-row,.lp-end{grid-template-columns:minmax(0,1fr)}
+  .lp-heading{position:static}
+  .lp-split{gap:1.6rem}
+  .lp-line{grid-template-columns:minmax(0,1fr)}
+  .lp-quote{border-left:0;border-top:1px solid var(--line)}
+  .lp-line-wrong .lp-quote{border-left:0;border-top:3px solid var(--bad)}
 }
 @media (max-width:600px){
-  .lp-labels>div{grid-template-columns:1fr;gap:.5rem}
+  .lp-labels>div{grid-template-columns:minmax(0,1fr);gap:.5rem}
   .lp-actions{gap:1rem}
 }
