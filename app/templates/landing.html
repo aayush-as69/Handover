@@ -15,7 +15,6 @@
   <a href="#evidence">Product</a>
   <a href="#verification">Verification</a>
   <a href="#security">Security</a>
-  <a href="#your-data">Your data</a>
   <a href="https://github.com/aayush-as69/Handover">GitHub</a>
 </nav>
 <div class="lp-nav-actions">
@@ -27,20 +26,18 @@
 <div class="lp">
 
   <section class="lp-hero">
-    <h1>When someone leaves, the reasons shouldn’t.</h1>
-    <div class="lp-hero-row">
+    <div class="lp-hero-copy">
+      <h1>When someone leaves, the reasons shouldn’t.</h1>
       <p class="lp-lead">Keep the decisions, context and unfinished work behind a project. Handover ties every claim to the quote it came from, checks that the quote says what the claim says, and leaves publishing to a person.</p>
-      <div class="lp-hero-side">
-        <div class="lp-actions">
-          <a class="button primary" href="/login#demo-accounts">Explore the demo</a>
-          <a class="lp-ghost" href="/tour">Take the tour</a>
-          <a class="lp-signin" href="/login#sign-in-form">Sign in</a>
-        </div>
-        <p class="lp-principles">Reads meeting notes, team conversations, task exports and public GitHub repositories. Secrets are masked before anything is stored, and a person approves every claim.</p>
+      <div class="lp-actions">
+        <a class="button primary" href="/login#demo-accounts">Explore the demo</a>
+        <a class="lp-ghost" href="/tour">Take the tour</a>
+        <a class="lp-signin" href="/login#sign-in-form">Sign in</a>
       </div>
+      <p class="lp-principles">Reads meeting notes, team conversations, task exports and public GitHub repositories. Secrets are masked before anything is stored, and a person approves every claim.</p>
     </div>
 
-    <figure class="lp-doc" aria-label="Example of three draft claims checked against their sources, using synthetic demo content">
+    <figure class="lp-doc" aria-label="Example of two draft claims checked against their sources, using synthetic demo content">
       <figcaption class="lp-doc-head">
         <span>Evidence check</span>
         <span class="lp-doc-tag">Synthetic example: CampusEvents</span>
@@ -65,17 +62,6 @@
         <blockquote class="lp-quote">
           <p class="lp-contradicts">Contradicts this claim</p>
           <p>Double booking happened again <mark>after the Redis lock change</mark>, filed an issue.</p>
-          <footer>team_chat.txt</footer>
-        </blockquote>
-      </div>
-
-      <div class="lp-line">
-        <div class="lp-claim">
-          <span class="pill inferred">inferred</span>
-          <p>Kabir owns the refund policy decision.</p>
-        </div>
-        <blockquote class="lp-quote">
-          <p>Kabir, can you <mark>look at the refund policy</mark> this week?</p>
           <footer>team_chat.txt</footer>
         </blockquote>
       </div>
@@ -110,7 +96,7 @@
 
   <section id="evidence" class="lp-section lp-split">
     <div class="lp-heading">
-      <h2>Not just a summary. A trail you can inspect.</h2>
+      <h2>Not just a summary.<br>A trail you can inspect.</h2>
       <p>Reviewers see the claim, the exact quote behind it, why it got its label and what changed over time. They can approve, edit, reject or reopen it.</p>
       <ul class="lp-points">
         <li>The riskiest claims come first.</li>
@@ -159,33 +145,6 @@
     </div>
   </section>
 
-  <section id="your-data" class="lp-section lp-split">
-    <div class="lp-heading">
-      <h2>Run it on your own server, with your own files.</h2>
-      <p>Handover is open source under the MIT licence. There is no hosted service to sign up for and no paid plan.</p>
-    </div>
-    <div class="lp-rows">
-      <div>
-        <h3>Where your data lives</h3>
-        <p>On the server you deploy it to, in your own SQLite or PostgreSQL database. The README has a one-click Render deploy and the deployment guide covers running it anywhere else.</p>
-      </div>
-      <div>
-        <h3>What leaves that server</h3>
-        <p>Nothing, unless you add a model API key. With a key, only text that is not confidential is sent to the provider you choose. Without one, extraction runs entirely by rules.</p>
-      </div>
-      <div>
-        <h3>Try it on your project</h3>
-        <p>An admin can upload meeting notes, chat exports or task CSVs, or import a public GitHub repository by name, pick a sensitivity for each, and run extraction. Everything starts as a draft for a person to review.</p>
-      </div>
-      <div class="lp-fine">
-        <p><a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/docs/11-deployment-operations.md">Read the deployment guide</a>
-          · <a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/docs/07-security.md">Read the security notes</a></p>
-        <p>Handover has not had an independent security audit or penetration test. What you can check instead: <a class="lp-link" href="https://github.com/aayush-as69/Handover/actions/workflows/ci.yml">every push runs the automated tests</a> (access rules, redaction, releases, login) on SQLite and PostgreSQL, and audits the locked dependencies. The <a class="lp-link" href="https://github.com/aayush-as69/Handover/blob/main/SECURITY.md">security policy</a> says how to report a problem privately.</p>
-        <p>Maintained by Aayush Singh (<a class="lp-link" href="https://github.com/aayush-as69">@aayush-as69</a>) with team STARTEND, on a best-effort basis with no response-time promise.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="lp-section lp-keep">
     <p class="lp-keep-line">Decisions. Ownership. Risks. Dependencies. Open questions.</p>
     <p>Each one stays connected to the project context it came from.</p>
@@ -208,8 +167,8 @@
   </section>
 
   <footer class="lp-foot">
-    <span>Handover. Open source, no paid plan. Started at the CodeFrontier hackathon by team STARTEND, maintained by Aayush Singh. Questions and bug reports: <a href="https://github.com/aayush-as69/Handover/issues">GitHub issues</a>.</span>
-    <span><a href="https://github.com/aayush-as69/Handover">GitHub</a> · <a href="https://github.com/aayush-as69/Handover/tree/main/docs">Documentation</a> · MIT licence</span>
+    <p>Open source (MIT licence). Self-hosted: your data stays on your server. No independent security audit has been done; see the <a href="https://github.com/aayush-as69/Handover/blob/main/SECURITY.md">security policy</a>.</p>
+    <p>Maintained by Aayush Singh with team STARTEND. <a href="https://github.com/aayush-as69/Handover">GitHub</a> · <a href="https://github.com/aayush-as69/Handover/tree/main/docs">Documentation</a> · <a href="https://github.com/aayush-as69/Handover/issues">GitHub issues</a></p>
   </footer>
 
 </div>

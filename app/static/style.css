@@ -951,8 +951,10 @@ form.inline{display:inline;margin-left:.6rem}
 .workspace-nav a:hover,.side-groups a:hover{color:var(--fg);background:var(--tile);text-decoration:none}
 .workspace-nav svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .side-groups{margin-top:.9rem;padding-top:.9rem;border-top:1px solid var(--line-soft)}
-.side-groups div{margin-bottom:.9rem}
-.side-groups h2{font-size:.72rem;font-weight:600;color:var(--mut);margin:0 0 .25rem;padding:0 .7rem;letter-spacing:.03em}
+/* each group is its own boxed section with a clear heading, so the sections read as separate */
+.side-groups div{margin-bottom:.85rem;padding:.3rem .4rem .45rem;background:var(--tile);border:1px solid var(--line);border-radius:14px}
+.side-groups h2{font-size:.78rem;font-weight:700;color:var(--fg);margin:0 0 .3rem;padding:.45rem .5rem .5rem;border-bottom:1px solid var(--line);letter-spacing:.02em}
+.side-groups a:hover{background:var(--tile-2)}
 .side-groups a{display:block;color:var(--mut);padding:.38rem .7rem;border-radius:8px;font-size:.9rem}
 .side-groups a[aria-current="page"]{color:var(--fg);background:var(--acc-bg);font-weight:600}
 @media (min-width:761px){

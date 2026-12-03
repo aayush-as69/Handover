@@ -552,9 +552,9 @@ def test_landing_has_section_anchors_social_preview_and_accessible_contradiction
     for anchor in ("workflow", "evidence", "verification", "security"):
         assert f'href="#{anchor}"' in html and f'id="{anchor}"' in html
     assert 'id="security"' in html
-    assert 'href="#your-data"' in html and 'id="your-data"' in html
+    assert 'id="your-data"' not in html          # kept off the page: only the footer facts remain
     assert "MIT licence" in html and "GitHub issues" in html
-    assert "docs/07-security.md" in html and "issues/new" in html
+    assert "issues/new" in html
     assert "SECURITY.md" in html and "Aayush Singh" in html and "independent security audit" in html
     assert 'property="og:image"' in html and "/static/img/og.png" in html
     assert "Contradicts this claim" in html
