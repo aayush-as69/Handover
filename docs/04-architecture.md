@@ -57,12 +57,17 @@ flowchart LR
 | Review | Human approval, editing, rejection and reopening |
 | Conflicts and questions | Highlight disagreements and missing context |
 | Handover | Versioned release creation, filtering and acknowledgement |
+| Workspace | Multiple projects, per-project roles, teams, inbox, search, timeline, bus factor, freshness, audit log |
+| Takeover brief and onboarding | Role-filtered brief (also JSON/Markdown export) and a guided walkthrough per release |
+| Background jobs | LLM extraction as a job: thread in the web process or a separate worker (`app/jobs.py`, `app/worker.py`) |
+| Observability | Request metrics, `/metrics`, JSON access log with request IDs (`app/metrics.py`) |
+| Throttling | Per-process request limiter and database-backed login lockout (`app/throttle.py`) |
 | SQLAlchemy | Persistence to SQLite or PostgreSQL |
 
 ## 3. Request lifecycle
 
 1. The browser sends a request.
-2. Rate-limiting middleware checks the caller address, with health/readiness/static exclusions.
+2. If `EDGE_SHARED_SECRET` is set, requests without the matching origin header are refused (except `/health` and `/ready`). Rate-limiting middleware then checks the caller address, with health/readiness/metrics/static exclusions. Every request is timed, counted by route template and given an `X-Request-ID`.
 3. Security-header middleware wraps the response.
 4. Session middleware resolves signed session state.
 5. Route dependencies resolve the current user where authentication is required.
@@ -169,7 +174,8 @@ A later edit, rejection or reopening can make an earlier release stale for non-r
 - Local development and tests can use SQLite.
 - PostgreSQL is supported for production deployment.
 - Alembic manages schema migrations.
-- Render configuration is provided in `render.yaml`.
+- Render blueprints: `render.yaml` (free demo, auto-deploys from `main`) and `render.production.yaml` (web service plus queue worker, paid PostgreSQL, manual deploys).
+- `JOB_MODE=thread` runs jobs inside the web process; `JOB_MODE=queue` uses the database as a queue for `python -m app.worker` processes.
 - `/health` reports liveness; `/ready` checks database connectivity and migration state.
 
 See [Database Design](05-database-design.md), [Security](07-security.md), and [Deployment & Operations](11-deployment-operations.md).

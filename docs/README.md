@@ -23,7 +23,8 @@ A structured guide to understanding, building, testing and operating Handover.
 | Review trust boundaries | [Security architecture](07-security.md) |
 | Explore routes | [API and route reference](08-api-reference.md) |
 | Run and verify locally | [Development setup](10-development.md) → [Testing guide](09-testing.md) |
-| Deploy and operate | [Deployment and operations](11-deployment-operations.md) |
+| Deploy and operate | [Deployment and operations](11-deployment-operations.md) → [Operations runbook](OPERATIONS.md) → [Background jobs and observability](17-jobs-and-observability.md) |
+| Check quality evidence | [Evaluation](18-evaluation.md) → [Evaluation report](evals/eval-report.md) → [Rules baseline](quality/rules-baseline.md) |
 | Walk through the demo | [User and demo guide](12-user-demo-guide.md) |
 | Check limitations | [Limitations and roadmap](13-limitations-roadmap.md) |
 
@@ -63,6 +64,15 @@ A structured guide to understanding, building, testing and operating Handover.
 - [PRODUCTION READINESS — Engineering review](PRODUCTION_READINESS.md)
 - [DISCLOSURES — Tools, services and AI assistance](DISCLOSURES.md)
 - [ROUND2 — Round 2 project notes](ROUND2.md)
+
+## Reports and related material
+
+- [Evaluation report](evals/eval-report.md) — committed output of `python -m tests.evals.runner --engine rules`
+- [Rules extractor baseline](quality/rules-baseline.md) — committed output of `python -m app.quality`; the JSON beside it is what `/quality` displays
+- [Evaluation fixtures and runner](../tests/evals/README.md)
+- [Synthetic demo dataset](../data/demo/README.md)
+- [Screenshot gallery](assets/screenshots/README.md)
+- [Security policy](../SECURITY.md)
 
 ## Architecture assets
 

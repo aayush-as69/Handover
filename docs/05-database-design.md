@@ -24,7 +24,9 @@ Alembic owns migration history. The repository has a numbered series of migratio
 
 Stores login identity and role.
 
-Key fields: `id`, `username` (unique), `display_name`, `role`, `password_hash`.
+Key fields: `id`, `username` (unique), `display_name`, `role`, `password_hash`, `session_version`.
+
+`role` is the user's instance-wide role; admin applies to every project. `session_version` is carried in the session cookie and incremented on password change, which signs the person out everywhere.
 
 ### Project
 
@@ -110,6 +112,42 @@ Append-only record of verification and related claim events.
 
 Persistent failed-login evidence used for throttling/lockout across restarts and workers.
 
+### ProjectMember
+
+Who may work in a project. An optional per-project `role` (not admin) overrides the person's default role in that project; NULL keeps the default. Admins reach every project; everyone else needs a row here.
+
+Constraint: `(project_id, user_id)` is unique.
+
+### HandoverReleaseClaim
+
+One claim, at one version, inside one release, with its position. Append-only like the release itself (migration `0010`).
+
+Constraint: `(release_id, claim_id)` is unique.
+
+### UserSession
+
+One signed-in browser. Signing out sets `revoked_at`, so a copied cookie stops working (migration `0011`).
+
+### Job
+
+A background task (currently LLM extraction): `kind`, `status`, counts, a message, and for queue mode `claimed_by` and `heartbeat_at`. See [17 — Background jobs](17-jobs-and-observability.md).
+
+### Team and TeamMember
+
+A named group of people. Adding a team to a project copies its current members into `project_members`; it is not a live link.
+
+Constraint: `(team_id, user_id)` is unique.
+
+### OnboardingStep
+
+A topic of the guided takeover that a person confirmed they read, tied to the release number so a newer release starts the walkthrough again.
+
+Constraint: `(user_id, project_id, release_number, step_key)` is unique.
+
+### ClaimComment
+
+A reviewer's discussion note on a claim, separate from the approval note.
+
 ## 3. Relationship model
 
 ```mermaid
@@ -128,16 +166,28 @@ erDiagram
     HANDOVER_RELEASE ||--o{ ACKNOWLEDGEMENT : receives
     PROJECT ||--o{ CONFLICT : detects
     PROJECT ||--o{ QUESTION : generates
+    PROJECT ||--o{ PROJECT_MEMBER : grants
+    USER ||--o{ PROJECT_MEMBER : joins
+    HANDOVER_RELEASE ||--o{ HANDOVER_RELEASE_CLAIM : lists
+    CLAIM ||--o{ HANDOVER_RELEASE_CLAIM : "included at a version"
+    USER ||--o{ USER_SESSION : signs_in
+    PROJECT ||--o{ JOB : runs
+    TEAM ||--o{ TEAM_MEMBER : has
+    USER ||--o{ TEAM_MEMBER : belongs
+    CLAIM ||--o{ CLAIM_COMMENT : discusses
+    USER ||--o{ ONBOARDING_STEP : reads
 ```
 
 ## 4. Integrity model
 
-Critical historical rows are protected by SQLAlchemy event guards:
+Critical historical rows are protected by SQLAlchemy event guards and by database triggers (migrations `0002` and `0010`):
 
 - `ClaimVersion` cannot be updated/deleted.
 - `AuditEvent` cannot be updated/deleted.
-- `HandoverRelease` cannot be updated/deleted.
-- `Evidence` content/identity cannot be changed and evidence cannot be deleted.
+- `HandoverRelease` and `HandoverReleaseClaim` cannot be updated/deleted.
+- `Evidence` content/identity cannot be changed and evidence cannot be deleted; verification may update only the derived `snippet_verified` flag.
+
+A database owner can still disable triggers, so use least-privilege credentials and keep independent backups.
 
 Claim optimistic locking uses the `version` field so concurrent updates do not silently overwrite a newer version.
 

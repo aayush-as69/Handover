@@ -10,50 +10,55 @@
 
 ---
 
-## 1. Render architecture
+## 1. Render blueprints
 
-`render.yaml` describes:
+The repository has two Render blueprints. Keep them as separate Render projects so synthetic data and credentials never reach a real environment.
 
-- one Python web service named `handover`;
-- a PostgreSQL database named `handover-db`;
-- Python 3.12.7;
-- `pip install -r requirements.lock` as build command;
-- `uvicorn app.main:app --host 0.0.0.0 --port $PORT` as start command;
-- `/health` as Render health check.
+| | `render.yaml` (demo) | `render.production.yaml` (production) |
+|---|---|---|
+| Services | Web service `handover` | Web service `handover` + worker `handover-worker` (`python -m app.worker`) |
+| Database | `handover-db` (free plan: no backups, expires) | `handover-prod-db` (`basic-256mb`, daily backups) |
+| Plans | free | starter |
+| `autoDeploy` | **true**: every push to `main` redeploys | false: deploy deliberately, after a backup if the release adds migrations |
+| Health check | `/health` | `/ready` (database and schema) |
+| Demo | `DEMO_MODE=true`, `DEMO_PASSWORD` typed into the dashboard (`sync: false`) | `DEMO_MODE=false`; create the first admin with `python -m app.users create ... --role admin` from the web service shell |
+| Jobs | `JOB_MODE` unset (thread) | `JOB_MODE=queue`; the worker sets `MIGRATE_ON_STARTUP=false` |
+| Extra settings | — | Generated `METRICS_TOKEN`; optional `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (`sync: false`) in the shared env group |
+
+Both use Python 3.12.7, build with `pip install -r requirements.lock` and start the web service with `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
 
 ## 2. Production configuration
 
-The blueprint sets:
+Both blueprints set:
 
 - `APP_ENV=production`
 - `TRUST_PROXY=true`
 - `COOKIE_SECURE=true`
-- generated `SECRET_KEY`
-- `DEMO_MODE=true`
-- a dashboard-supplied `DEMO_PASSWORD`
-- optional `EDGE_SHARED_SECRET` when a Cloudflare-proxied custom domain is used
+- a generated `SECRET_KEY`
 - PostgreSQL `DATABASE_URL` from the managed database.
 
-The application itself additionally validates production settings and refuses unsafe combinations.
+Optionally add `EDGE_SHARED_SECRET` when a Cloudflare-proxied custom domain is used (section 8).
+
+The application itself validates production settings and refuses to start on unsafe combinations: a short or missing `SECRET_KEY`, insecure cookies, a SQLite `DATABASE_URL`, a short `EDGE_SHARED_SECRET`, or (with demo mode on) a weak `DEMO_PASSWORD`. Interactive API docs are disabled in production.
 
 ## 3. Startup migration behavior
 
-New deployments apply migration `0002` automatically when `MIGRATE_ON_STARTUP=true`. Existing Render services should back up PostgreSQL before deploying a schema migration. After deployment, check `/ready` and the Render logs for migration failures. Session cookies created before the new `session_version` field is introduced will be signed out once and can sign in again.
+By default `MIGRATE_ON_STARTUP=true`: start-up upgrades the database to the Alembic head (currently migration `0012`). Back up PostgreSQL before deploying a release that adds a migration, then check `/ready` and the Render logs for migration failures.
 
-By default `MIGRATE_ON_STARTUP=true`. Startup calls the database migration routine and upgrades to Alembic head.
+When `MIGRATE_ON_STARTUP=false`, start-up does not modify the schema and refuses to start unless the database is already current; run `python -m app.db upgrade` first (for example as a pre-deploy command). In the production blueprint the web service owns migrations and the worker only reads the schema, so on the very first deploy the worker may restart until the web service has migrated.
 
-When disabled, startup does not modify the schema and instead requires the database to already be current.
+Migration `0002` added a per-user `session_version` (sessions created before it were signed out once) and database triggers for append-only records; migration `0011` added server-side session records so signing out revokes a cookie.
 
 ## 4. Health vs readiness
 
 - `/health`: process liveness only.
-- `/ready`: database reachable and migration state current.
+- `/ready`: database reachable and migration state current (HTTP 503 otherwise).
 
-Render is configured to use `/health`, so an operational deployment may need separate readiness monitoring if schema/database readiness is important to the operator.
+The demo blueprint uses `/health`; the production blueprint uses `/ready`, so Render will not route traffic to an instance whose database or schema is not ready.
 
 ## 5. Backup
 
-The repository includes a backup/restore test and documents backup operations in its existing operational material. The core operational rule is: **take a database backup before destructive migration/downgrade or legacy-schema adoption.**
+The repository includes a backup/restore test, `scripts/restore_check.py` and a weekly `backup-check` workflow; step-by-step backup and recovery commands are in the [operations runbook](OPERATIONS.md). The core operational rule is: **take a database backup before destructive migration/downgrade or legacy-schema adoption.**
 
 For PostgreSQL, use the normal `pg_dump`/`pg_restore` toolchain appropriate to the deployed database and retain credentials outside source control.
 
@@ -113,7 +118,7 @@ The global stylesheet remains in place to avoid an unreviewed visual regression 
 
 ## 12. Operational limitations
 
-- The demo is deployed at https://handover-6s91.onrender.com. The author confirmed on 11 Nov 2026 that it loads and signs in; this repository's tests do not exercise the hosted service, and the restore exercise has not been run against its database.
+- The demo is deployed at https://handover-6s91.onrender.com from `render.yaml`, which auto-deploys on every push to `main`. The author confirmed on 11 Nov 2026 that it loads and signs in; this repository's tests do not exercise the hosted service, and the restore exercise has not been run against its database.
 - Shared edge throttling requires CDN/proxy configuration by the deployment operator; the in-memory limiter alone is not distributed.
 - Conflict, question and release-history views still need database pagination for very large projects.
 - Live LLM behavior is not part of the ordinary deterministic CI baseline.
@@ -129,7 +134,9 @@ APP_ENV
 SECRET_KEY
 DATABASE_URL
 COOKIE_SECURE
+EDGE_SHARED_SECRET (when set)
 DEMO_PASSWORD (when DEMO_MODE=true)
+JOB_MODE (thread or queue)
 ```
 
 ### Migration error
